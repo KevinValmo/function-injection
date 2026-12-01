@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Function Injection — every operation of a .NET application as a function</title>
+  <meta name="description" content="A .NET library: every operation as a delegate type, made by a factory that takes its dependencies and registered by a source generator. As fast as an interface, 19 to 28 times faster than a mediator.">
+  <link rel="canonical" href="https://kevinvalmo.github.io/function-injection/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Function Injection">
+  <meta property="og:description" content="Every operation of a .NET application as a function: a delegate type, a factory, a source generator.">
+  <meta property="og:url" content="https://kevinvalmo.github.io/function-injection/">
+  <meta name="theme-color" content="#0b0d0e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./">function-injection</a>
+      <nav class="nav" aria-label="Main">
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#features">Features</a>
+        <a href="https://github.com/KevinValmo/function-injection#readme">Docs</a>
+        <a href="https://www.nuget.org/packages/FunctionInjection">NuGet</a>
+        <a href="https://github.com/KevinValmo/function-injection">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="container hero" aria-labelledby="title">
+      <div class="hero-text">
+        <p class="eyebrow">library for .NET</p>
+        <h1 id="title">Every operation as a function.</h1>
+        <p class="lead">A delegate type, made by a factory that takes its dependencies, registered as a service. A source generator writes the registrations; the endpoint asks for the operation itself.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#code">Get started</a>
+          <a class="button button-secondary" href="https://github.com/KevinValmo/function-injection">View on GitHub</a>
+        </div>
+      </div>
+
+      <dl class="facts">
+        <div><dt>Package</dt><dd>FunctionInjection</dd></div>
+        <div><dt>Version</dt><dd>0.1.0-preview.1</dd></div>
+        <div><dt>Targets</dt><dd>.NET 10, .NET 11</dd></div>
+        <div><dt>Dependencies</dt><dd>none on .NET 11</dd></div>
+        <div><dt>Generator</dt><dd>included</dd></div>
+        <div><dt>License</dt><dd>MIT</dd></div>
+        <code class="install" tabindex="0"><span class="prompt" aria-hidden="true">$ </span>dotnet add package FunctionInjection --prerelease</code>
+      </dl>
+    </section>
+
+    <section class="section" id="code" aria-labelledby="code-title">
+      <div class="container">
+        <p class="section-number">01</p>
+        <h2 id="code-title">Declare it, ask for it.</h2>
+        <p class="section-intro">The parameters of the factory are the dependencies of the function. The endpoint names the delegate and gets the operation, with nothing in between.</p>
+        <div class="code-window">
+          <div class="code-title"><span class="dot" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span>Orders.cs · Program.cs</div>
+<pre tabindex="0"><code><span class="c">// Orders.cs</span>
+<span class="k">public delegate</span> <span class="t">Task</span>&lt;<span class="t">Order</span>?&gt; <span class="t">GetOrderById</span>(<span class="t">Guid</span> id, <span class="t">CancellationToken</span> cancellationToken);
+
+<span class="k">public static class</span> <span class="t">OrderFunctions</span>
+{
+    [<span class="a">Function</span>]
+    <span class="k">public static</span> <span class="t">GetOrderById</span> GetOrderById(<span class="t">IOrderRepository</span> orders) =&gt; orders.GetAsync;
+}
+
+<span class="c">// Program.cs</span>
+builder.Services.AddFunctions();
+
+app.MapGet(<span class="s">"/orders/{id}"</span>, (<span class="t">Guid</span> id, <span class="t">GetOrderById</span> getOrderById, <span class="t">CancellationToken</span> ct) =&gt; getOrderById(id, ct));</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks" aria-labelledby="benchmarks-title">
+      <div class="container">
+        <p class="section-number">02</p>
+        <h2 id="benchmarks-title">As fast as an interface.</h2>
+        <p class="section-intro">The same operation four ways, from a scoped repository. Mean time of one call, of one call with a behaviour in front, and of a whole request with its scope.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark results">
+          <table class="benchmarks">
+            <thead>
+              <tr>
+                <th scope="col">Way</th>
+                <th scope="col">One call</th>
+                <th scope="col">With a behaviour</th>
+                <th scope="col">Whole request</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Interface</th><td>2.5 ns</td><td>2.8 ns</td><td>91.0 ns</td></tr>
+              <tr class="highlight"><th scope="row">Function</th><td>2.6 ns</td><td>21.8 ns</td><td>110.3 ns</td></tr>
+              <tr><th scope="row">MediatR 12.5</th><td>69.6 ns</td><td>103.3 ns</td><td>130.7 ns</td></tr>
+              <tr><th scope="row">Mediator 3.0</th><td>49.0 ns</td><td>74.2 ns</td><td>154.8 ns</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="notes">
+          <div>
+            <h3>A call is a call of a delegate.</h3>
+            <p>Nothing allocated, nothing looked up: what an interface costs. A mediator pays its dispatch every time.</p>
+          </div>
+          <div>
+            <h3>Behaviours without reflection.</h3>
+            <p>A decorator for many functions goes through the wrapper the generator writes: the fastest of the three.</p>
+          </div>
+          <div>
+            <h3>The container weighs more.</h3>
+            <p>In a whole request a function is 1.2 times an interface: a closure made in the scope.</p>
+          </div>
+        </div>
+        <p class="source">BenchmarkDotNet, .NET 11, Ryzen 7 7800X3D. <a href="https://github.com/KevinValmo/function-injection/blob/main/benchmarks/README.md">All the results</a></p>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <p class="section-number">03</p>
+        <h2 id="features-title">What comes with it.</h2>
+        <ul class="features">
+          <li><h3>Source generator</h3><p>[Function] on a factory. What cannot be registered fails the build, FI001 to FI009.</p></li>
+          <li><h3>Many projects</h3><p>[FunctionRegistrations] lets another project call the registration, once however many times.</p></li>
+          <li><h3>Catalog</h3><p>Name, description, tags, lifetime and dependencies of every function.</p></li>
+          <li><h3>Decorators</h3><p>Around one function, or many at once. Tracing and metrics come with it.</p></li>
+          <li><h3>AI and MCP tools</h3><p>The catalog as tools for Microsoft.Extensions.AI and for MCP servers.</p></li>
+          <li><h3>Tests</h3><p>ReplaceFunction swaps in a fake; ValidateFunctions creates them all at startup.</p></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>MIT License · © 2026 Kevin Valmorbida</p>
+      <p class="links">
+        <a href="https://github.com/KevinValmo/function-injection">GitHub</a>
+        <a href="https://www.nuget.org/packages/FunctionInjection">NuGet</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

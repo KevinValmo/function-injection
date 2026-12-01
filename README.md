@@ -5,6 +5,8 @@
 
 Every operation of an application as a function: a delegate type, made by a factory that takes its dependencies, registered as a service. Whoever needs the operation asks for the delegate.
 
+**Website:** [kevinvalmo.github.io/function-injection](https://kevinvalmo.github.io/function-injection/)
+
 ```csharp
 public delegate Task<Order?> GetOrderById(Guid id, CancellationToken cancellationToken);
 
@@ -298,6 +300,7 @@ dotnet run -c Release --project benchmarks/FunctionInjection.Benchmarks -- --fil
 | `tests/FunctionInjection.Tests` | The tests |
 | `tests/FunctionInjection.Tests.Library` | A project whose functions the tests register from outside, with `[FunctionRegistrations]` |
 | `benchmarks/FunctionInjection.Benchmarks` | The same operation as a service, a function, with MediatR and with Mediator: [the results](https://github.com/KevinValmo/function-injection/blob/main/benchmarks/README.md) |
+| `site` | The website: plain HTML and CSS, with its fonts, published on GitHub Pages by `.github/workflows/pages.yml` on every push to `main` that changes it |
 
 - **Settings.** What the projects share is in `Directory.Build.props`, the versions of the packages in `Directory.Packages.props`. The libraries are built with their XML documentation and the analyzers .NET recommends for code that others call.
 - **Public API.** The public surface of each library is listed in its `PublicAPI.Unshipped.txt` (and `PublicAPI.Shipped.txt` once a version is out): a change to it is a warning until the list says so, so it is always a choice. The diagnostics of the generator are listed the same way in `AnalyzerReleases.*.md`.

@@ -1,10 +1,13 @@
 name: ci
 
-# Every push and every pull request: the build, the tests on both versions of .NET, the packages.
+# Every push and every pull request: the build, the tests on both versions of .NET, the packages. A change to
+# the site alone does not touch the library: pages.yml publishes it.
 on:
   push:
+    paths-ignore: ['site/**', '.github/workflows/pages.yml']
   pull_request:
     branches: [main]
+    paths-ignore: ['site/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

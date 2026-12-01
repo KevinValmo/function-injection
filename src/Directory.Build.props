@@ -16,7 +16,8 @@
     <Authors>Kevin Valmorbida</Authors>
     <Copyright>Copyright (c) 2026 Kevin Valmorbida</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/KevinValmo/function-injection</PackageProjectUrl>
+    <!-- The website; the repository goes in the package on its own, with the commit (Source Link). -->
+    <PackageProjectUrl>https://kevinvalmo.github.io/function-injection/</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>dependency-injection;functions;delegates;source-generator;mediator;cqrs</PackageTags>
     <!-- Checks that the two versions of .NET get the same API; once a version is out, also that the next one keeps it. -->
