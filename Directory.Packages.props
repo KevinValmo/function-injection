@@ -5,6 +5,8 @@
   </PropertyGroup>
 
   <ItemGroup Label="Libraries">
+    <!-- The lowest version for .NET 10: a library asks for the least it needs, the application can take more. -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" />
     <PackageVersion Include="ModelContextProtocol" Version="2.3.0" />
   </ItemGroup>

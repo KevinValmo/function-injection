@@ -1,9 +1,14 @@
 <Project>
   <!-- What every project of the repository shares; a project says only what is its own. -->
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <!-- The versions of .NET the library supports: .NET 10, the long-term one, and .NET 11. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- The version of the packages: a tag v<Version> on main publishes them (.github/workflows/publish.yml). -->
+    <Version>0.1.0-preview.1</Version>
+    <!-- Only the libraries are packages, and they say so (src/Directory.Build.props). -->
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <!--

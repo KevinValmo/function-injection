@@ -1,0 +1,60 @@
+name: publish
+
+# A tag v<Version> on a commit of main publishes the packages on nuget.org, with trusted publishing: GitHub
+# proves who is asking, nuget.org answers with a key that lasts an hour. No API key is kept anywhere.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history, to check that the tag is on main.
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: The tag is the version of Directory.Build.props, on a commit of main
+        run: |
+          version=$(dotnet msbuild src/FunctionInjection -getProperty:Version)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the version $version of Directory.Build.props."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tag $GITHUB_REF_NAME is not on a commit of main."
+            exit 1
+          fi
+
+      - name: Build
+        run: dotnet build -c Release
+
+      - name: Test, on .NET 10 and .NET 11
+        run: dotnet test -c Release --no-build
+
+      - name: Pack
+        run: dotnet pack -c Release --no-build -o artifacts
+
+      - name: Sign in to nuget.org
+        uses: NuGet/login@v1
+        id: login
+        with:
+          # The nuget.org username (the profile name, not the email), in a secret of the repository.
+          user: ${{ secrets.NUGET_USER }}
+
+      # The symbols (.snupkg) next to each package go with it. A rerun skips what is already there.
+      - name: Push to nuget.org
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

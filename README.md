@@ -1,5 +1,8 @@
 # Function Injection
 
+[![NuGet](https://img.shields.io/nuget/vpre/FunctionInjection.svg)](https://www.nuget.org/packages/FunctionInjection)
+[![ci](https://github.com/KevinValmo/function-injection/actions/workflows/ci.yml/badge.svg)](https://github.com/KevinValmo/function-injection/actions/workflows/ci.yml)
+
 Every operation of an application as a function: a delegate type, made by a factory that takes its dependencies, registered as a service. Whoever needs the operation asks for the delegate.
 
 ```csharp
@@ -21,9 +24,17 @@ app.MapGet("/orders/{id}", (Guid id, GetOrderById getOrderById, CancellationToke
 - **Decorators.** Around one function with `Decorate`, or around many at once with `AddFunctionDecorator`; tracing and metrics come with the library.
 - **Tools.** The functions of the catalog as tools for a chat client of `Microsoft.Extensions.AI` and for an MCP server.
 - **Tests and startup.** `ReplaceFunction` puts a fake in place of a function; `ValidateFunctions` creates them all once.
-- **Speed.** A call is a call of a delegate: as fast as an interface, 19 to 28 times faster than a mediator ([benchmarks](benchmarks/README.md)).
+- **Speed.** A call is a call of a delegate: as fast as an interface, 19 to 28 times faster than a mediator ([benchmarks](https://github.com/KevinValmo/function-injection/blob/main/benchmarks/README.md)).
 
 Everything is in the `FunctionInjection` namespace, one `using` for the attributes, the registration and the decorators; the tools are in `FunctionInjection.AI` and `FunctionInjection.Mcp`.
+
+## Install
+
+```powershell
+dotnet add package FunctionInjection --prerelease
+```
+
+The package holds the library, for .NET 10 and .NET 11, and the source generator: `[Function]` works as soon as it is installed. `FunctionInjection.AI` and `FunctionInjection.Mcp` add the tools for a chat client and for an MCP server.
 
 ## Coming from MediatR
 
@@ -40,7 +51,7 @@ The same shape of code, without the dispatch in the middle: the endpoint asks fo
 
 - **What it does not do.** There are no notifications with many handlers and no dispatch from a request type known only at run time: an operation has one implementation, and whoever calls it names its type. A stream is a function that returns an `IAsyncEnumerable<T>`.
 - **Moving step by step.** A handler becomes a function by turning its `Handle` method into the lambda a factory returns, with the handler's constructor parameters as the factory's; the two libraries can live in the same application while the move goes on.
-- **Speed.** A call costs what a call of a delegate costs. In [the benchmarks](benchmarks/README.md) a function takes 2.6 ns, as a service called through its interface, where MediatR takes 70 ns and Mediator 49; with a behaviour in front, 22 ns against 103 and 74. In a whole request, with the scope and the resolution, it is 1.2 times the interface, against 1.4 and 1.7.
+- **Speed.** A call costs what a call of a delegate costs. In [the benchmarks](https://github.com/KevinValmo/function-injection/blob/main/benchmarks/README.md) a function takes 2.6 ns, as a service called through its interface, where MediatR takes 70 ns and Mediator 49; with a behaviour in front, 22 ns against 103 and 74. In a whole request, with the scope and the resolution, it is 1.2 times the interface, against 1.4 and 1.7.
 
 ## Registration with the source generator
 
@@ -56,7 +67,7 @@ public static GetToday GetToday(TimeProvider clock) => () => DateOnly.FromDateTi
 public static Archive<T> Archive<T>(IStore store) where T : IDocument => ...
 ```
 
-The project references the generator next to the library, for example from a git submodule (`git submodule add https://github.com/KevinValmo/function-injection`):
+The package brings the generator with the library. A project that uses the sources instead, for example from a git submodule (`git submodule add https://github.com/KevinValmo/function-injection`), references both:
 
 ```xml
 <ProjectReference Include="..\function-injection\src\FunctionInjection\FunctionInjection.csproj" />
@@ -281,15 +292,24 @@ dotnet run -c Release --project benchmarks/FunctionInjection.Benchmarks -- --fil
 
 | Folder | Contents |
 | --- | --- |
-| `src/FunctionInjection` | The library: .NET 11, no package dependencies |
-| `src/FunctionInjection.Generators` | The source generator |
+| `src/FunctionInjection` | The library, for .NET 10 and .NET 11: no package dependencies on .NET 11, the abstractions of dependency injection on .NET 10 |
+| `src/FunctionInjection.Generators` | The source generator, inside the package of the library |
 | `src/FunctionInjection.AI`, `src/FunctionInjection.Mcp` | The tools, with the packages of `Microsoft.Extensions.AI` and of the MCP SDK |
 | `tests/FunctionInjection.Tests` | The tests |
 | `tests/FunctionInjection.Tests.Library` | A project whose functions the tests register from outside, with `[FunctionRegistrations]` |
-| `benchmarks/FunctionInjection.Benchmarks` | The same operation as a service, a function, with MediatR and with Mediator: [the results](benchmarks/README.md) |
-
-There is no NuGet package: reference the projects, for example from a git submodule.
+| `benchmarks/FunctionInjection.Benchmarks` | The same operation as a service, a function, with MediatR and with Mediator: [the results](https://github.com/KevinValmo/function-injection/blob/main/benchmarks/README.md) |
 
 - **Settings.** What the projects share is in `Directory.Build.props`, the versions of the packages in `Directory.Packages.props`. The libraries are built with their XML documentation and the analyzers .NET recommends for code that others call.
 - **Public API.** The public surface of each library is listed in its `PublicAPI.Unshipped.txt` (and `PublicAPI.Shipped.txt` once a version is out): a change to it is a warning until the list says so, so it is always a choice. The diagnostics of the generator are listed the same way in `AnalyzerReleases.*.md`.
 - **Source Link.** The symbols point to the sources of the commit on GitHub, so that a debugger steps into the code the library was built from; on GitHub Actions the build is also deterministic, with no path of the machine inside.
+- **CI.** `.github/workflows/ci.yml` builds, tests on both versions of .NET and packs, for every push and pull request.
+
+## Releasing
+
+The packages go to nuget.org from GitHub Actions, with [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing): no API key is kept anywhere.
+
+1. `Version` in `Directory.Build.props` is the version of the three packages: `0.1.0-preview.1`, then `0.1.0-preview.2` or `0.1.0`.
+2. A tag with the same version, on a commit of `main`, publishes it: `git tag v0.1.0-preview.1`, then `git push origin v0.1.0-preview.1`.
+3. `.github/workflows/publish.yml` checks that the tag matches the version and that the commit is on `main`, then builds, runs the tests, packs and pushes the packages with their symbols.
+
+A version on nuget.org cannot be deleted, only unlisted. Once a version is out, the entries of `PublicAPI.Unshipped.txt` move to `PublicAPI.Shipped.txt` and those of `AnalyzerReleases.Unshipped.md` to `AnalyzerReleases.Shipped.md`, and `PackageValidationBaselineVersion` makes package validation compare the next version with it.

@@ -1,9 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
+    <Description>Every operation of an application as an injected function: a delegate type made by a factory that takes its dependencies, registered by a source generator, with a catalog, decorators, tracing and metrics.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <!-- On .NET 11 the abstractions of dependency injection are part of the runtime; on .NET 10 they are a package. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Condition="'$(TargetFramework)' == 'net10.0'" />
     <!-- The public API is listed in PublicAPI.*.txt: a change to it is a choice, not an accident. -->
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The source generator travels inside this package, as an analyzer: [Function] works as soon as the package is installed. -->
+    <ProjectReference Include="..\FunctionInjection.Generators\FunctionInjection.Generators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="..\FunctionInjection.Generators\bin\$(Configuration)\netstandard2.0\FunctionInjection.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 </Project>
