@@ -4,10 +4,10 @@ name: ci
 # the site alone does not touch the library: pages.yml publishes it.
 on:
   push:
-    paths-ignore: ['site/**', '.github/workflows/pages.yml']
+    paths-ignore: ['site/**', 'tools/**', '.github/workflows/pages.yml']
   pull_request:
     branches: [main]
-    paths-ignore: ['site/**', '.github/workflows/pages.yml']
+    paths-ignore: ['site/**', 'tools/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Function Injection — social image</title>
+<!--
+  The image social networks show when the site is shared: 1200 x 630, site/og-image.png. To make it again with
+  Chrome (or Edge, same options), with absolute paths, as headless Chrome does not read relative ones as files:
+  chrome --headless --hide-scrollbars --virtual-time-budget=3000 --window-size=1200,630
+         --screenshot=<repository>/site/og-image.png file:///<repository>/tools/og-image/og-image.html
+-->
+<style>
+@font-face {
+  font-family: "Inter";
+  src: url("../../site/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 400 600;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../site/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 400 700;
+}
+
+html, body {
+  margin: 0;
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  background: #0b0d0e;
+  color: #e8eaed;
+  font-family: "Inter", sans-serif;
+}
+
+.card {
+  box-sizing: border-box;
+  width: 1200px;
+  height: 630px;
+  padding: 64px 72px;
+  display: flex;
+  flex-direction: column;
+  border-top: 6px solid #b6f35c;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 28px;
+}
+
+.eyebrow {
+  font-size: 22px;
+  color: #b6f35c;
+}
+
+h1 {
+  margin: 56px 0 0;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 72px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+pre {
+  margin: 40px 0 0;
+  padding: 20px 24px;
+  background: #111417;
+  border: 1px solid #262b30;
+  border-radius: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-variant-ligatures: none;
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.k { color: #b6f35c; }
+.t { color: #8ab4f8; }
+.a { color: #c792ea; }
+
+.bottom {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", monospace;
+  font-variant-ligatures: none;
+  font-size: 20px;
+  color: #9aa3ad;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <span class="brand">function-injection</span>
+    <span class="eyebrow">library for .NET</span>
+  </div>
+  <h1>Every operation<br>as a function.</h1>
+<pre><code>[<span class="a">Function</span>]
+<span class="k">public static</span> <span class="t">GetOrderById</span> GetOrderById(<span class="t">IOrderRepository</span> orders) =&gt; orders.GetAsync;</code></pre>
+  <div class="bottom">
+    <span>dotnet add package FunctionInjection</span>
+    <span>.NET 10 · .NET 11 · MIT</span>
+  </div>
+</div>
+</body>
+</html>
