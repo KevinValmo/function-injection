@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A project with functions of its own, registered by the tests of another one: the case of a solution with many projects. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FunctionInjection\FunctionInjection.csproj" />
+    <ProjectReference Include="..\..\src\FunctionInjection.Generators\FunctionInjection.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

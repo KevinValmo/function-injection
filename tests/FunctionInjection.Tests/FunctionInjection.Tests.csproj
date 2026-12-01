@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FunctionInjection\FunctionInjection.csproj" />
+    <ProjectReference Include="..\..\src\FunctionInjection.AI\FunctionInjection.AI.csproj" />
+    <ProjectReference Include="..\..\src\FunctionInjection.Mcp\FunctionInjection.Mcp.csproj" />
+    <ProjectReference Include="..\FunctionInjection.Tests.Library\FunctionInjection.Tests.Library.csproj" />
+    <!-- As an analyzer, so that it writes the AddFunctions of this assembly; as a reference, so that the tests can run it on source of their own. -->
+    <ProjectReference Include="..\..\src\FunctionInjection.Generators\FunctionInjection.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

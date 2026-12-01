@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FunctionInjection.AI\FunctionInjection.AI.csproj" />
+    <ProjectReference Include="..\FunctionInjection\FunctionInjection.csproj" />
+  </ItemGroup>
+</Project>

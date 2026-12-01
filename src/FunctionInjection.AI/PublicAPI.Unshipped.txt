@@ -1,0 +1,5 @@
+#nullable enable
+FunctionInjection.AI.FunctionToolExtensions
+FunctionInjection.AI.FunctionToolName
+static FunctionInjection.AI.FunctionToolExtensions.GetFunctionTools(this System.IServiceProvider! services, System.Func<FunctionInjection.FunctionMetadata!, bool>! filter, System.Action<FunctionInjection.FunctionMetadata!, Microsoft.Extensions.AI.AIFunctionFactoryOptions!>? configure = null) -> System.Collections.Generic.IReadOnlyList<Microsoft.Extensions.AI.AIFunction!>!
+static FunctionInjection.AI.FunctionToolName.For(FunctionInjection.FunctionMetadata! function) -> string!

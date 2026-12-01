@@ -1,0 +1,103 @@
+#nullable enable
+const FunctionInjection.MetricsFunctionDecorator.MeterName = "FunctionInjection" -> string!
+const FunctionInjection.TracingFunctionDecorator.ActivitySourceName = "FunctionInjection" -> string!
+FunctionInjection.FunctionAttribute
+FunctionInjection.FunctionAttribute.FunctionAttribute(params System.Type![]! typeArguments) -> void
+FunctionInjection.FunctionAttribute.Lifetime.get -> Microsoft.Extensions.DependencyInjection.ServiceLifetime
+FunctionInjection.FunctionAttribute.Lifetime.set -> void
+FunctionInjection.FunctionAttribute.TypeArguments.get -> System.Type![]!
+FunctionInjection.FunctionDecorator
+FunctionInjection.FunctionDecorator.FunctionDecorator() -> void
+FunctionInjection.FunctionDecoratorServiceCollectionExtensions
+FunctionInjection.FunctionDependencies
+FunctionInjection.FunctionDependencies.FunctionDependencies() -> void
+FunctionInjection.FunctionDependencies.Get<TDependency>() -> TDependency
+FunctionInjection.FunctionInvocation
+FunctionInjection.FunctionInvocation.Arguments.get -> System.Collections.Generic.IReadOnlyList<object?>!
+FunctionInjection.FunctionInvocation.Function.get -> FunctionInjection.FunctionMetadata!
+FunctionInjection.FunctionInvocation.Services.get -> System.IServiceProvider!
+FunctionInjection.FunctionMetadata
+FunctionInjection.FunctionMetadata.<Clone>$() -> FunctionInjection.FunctionMetadata!
+FunctionInjection.FunctionMetadata.DelegateType.get -> System.Type!
+FunctionInjection.FunctionMetadata.DelegateType.init -> void
+FunctionInjection.FunctionMetadata.Dependencies.get -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+FunctionInjection.FunctionMetadata.Dependencies.init -> void
+FunctionInjection.FunctionMetadata.Description.get -> string?
+FunctionInjection.FunctionMetadata.Description.init -> void
+FunctionInjection.FunctionMetadata.Equals(FunctionInjection.FunctionMetadata? other) -> bool
+FunctionInjection.FunctionMetadata.FunctionMetadata() -> void
+FunctionInjection.FunctionMetadata.Lifetime.get -> Microsoft.Extensions.DependencyInjection.ServiceLifetime
+FunctionInjection.FunctionMetadata.Lifetime.init -> void
+FunctionInjection.FunctionMetadata.Name.get -> string!
+FunctionInjection.FunctionMetadata.Name.init -> void
+FunctionInjection.FunctionMetadata.Tags.get -> System.Collections.Generic.IReadOnlyList<string!>!
+FunctionInjection.FunctionMetadata.Tags.init -> void
+FunctionInjection.FunctionMetadataAttribute
+FunctionInjection.FunctionMetadataAttribute.Description.get -> string?
+FunctionInjection.FunctionMetadataAttribute.Description.set -> void
+FunctionInjection.FunctionMetadataAttribute.FunctionMetadataAttribute() -> void
+FunctionInjection.FunctionMetadataAttribute.Name.get -> string?
+FunctionInjection.FunctionMetadataAttribute.Name.set -> void
+FunctionInjection.FunctionMetadataAttribute.Tags.get -> string![]!
+FunctionInjection.FunctionMetadataAttribute.Tags.set -> void
+FunctionInjection.FunctionPipeline
+FunctionInjection.FunctionPipeline.Invoke<TResult>(System.Func<TResult>! next, System.Func<object?[]!>! arguments) -> TResult
+FunctionInjection.FunctionPipeline.InvokeTask(System.Func<System.Threading.Tasks.Task!>! next, System.Func<object?[]!>! arguments) -> System.Threading.Tasks.Task!
+FunctionInjection.FunctionPipeline.InvokeTaskOf<TResult>(System.Func<System.Threading.Tasks.Task<TResult>!>! next, System.Func<object?[]!>! arguments) -> System.Threading.Tasks.Task<TResult>!
+FunctionInjection.FunctionPipeline.InvokeValueTask(System.Func<System.Threading.Tasks.ValueTask>! next, System.Func<object?[]!>! arguments) -> System.Threading.Tasks.ValueTask
+FunctionInjection.FunctionPipeline.InvokeValueTaskOf<TResult>(System.Func<System.Threading.Tasks.ValueTask<TResult>>! next, System.Func<object?[]!>! arguments) -> System.Threading.Tasks.ValueTask<TResult>
+FunctionInjection.FunctionPipeline.InvokeVoid(System.Action! next, System.Func<object?[]!>! arguments) -> void
+FunctionInjection.FunctionRegistrationBuilder<TFunction>
+FunctionInjection.FunctionRegistrationBuilder<TFunction>.Decorate(System.Func<TFunction!, System.IServiceProvider!, TFunction!>! decorator) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+FunctionInjection.FunctionRegistrationBuilder<TFunction>.Decorate(System.Func<TFunction!, TFunction!>! decorator) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+FunctionInjection.FunctionRegistrationBuilder<TFunction>.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+FunctionInjection.FunctionRegistrationBuilder<TFunction>.WithDescription(string! description) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+FunctionInjection.FunctionRegistrationBuilder<TFunction>.WithLifetime(Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+FunctionInjection.FunctionRegistrationBuilder<TFunction>.WithName(string! name) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+FunctionInjection.FunctionRegistrationBuilder<TFunction>.WithTags(params string![]! tags) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+FunctionInjection.FunctionRegistrationsAttribute
+FunctionInjection.FunctionRegistrationsAttribute.FunctionRegistrationsAttribute() -> void
+FunctionInjection.FunctionServiceCollectionExtensions
+FunctionInjection.FunctionServiceProviderExtensions
+FunctionInjection.GeneratedFunctions
+FunctionInjection.IFunctionCatalog
+FunctionInjection.IFunctionCatalog.Functions.get -> System.Collections.Generic.IReadOnlyList<FunctionInjection.FunctionMetadata!>!
+FunctionInjection.MetricsFunctionDecorator
+FunctionInjection.MetricsFunctionDecorator.MetricsFunctionDecorator() -> void
+FunctionInjection.NoResult
+FunctionInjection.NoResult.Equals(FunctionInjection.NoResult other) -> bool
+FunctionInjection.NoResult.NoResult() -> void
+FunctionInjection.TracingFunctionDecorator
+FunctionInjection.TracingFunctionDecorator.TracingFunctionDecorator() -> void
+override FunctionInjection.FunctionMetadata.Equals(object? obj) -> bool
+override FunctionInjection.FunctionMetadata.GetHashCode() -> int
+override FunctionInjection.FunctionMetadata.ToString() -> string!
+override FunctionInjection.MetricsFunctionDecorator.Invoke<TResult>(FunctionInjection.FunctionInvocation! invocation, System.Func<TResult>! next) -> TResult
+override FunctionInjection.MetricsFunctionDecorator.InvokeAsync<TResult>(FunctionInjection.FunctionInvocation! invocation, System.Func<System.Threading.Tasks.Task<TResult>!>! next) -> System.Threading.Tasks.Task<TResult>!
+override FunctionInjection.NoResult.GetHashCode() -> int
+override FunctionInjection.TracingFunctionDecorator.Invoke<TResult>(FunctionInjection.FunctionInvocation! invocation, System.Func<TResult>! next) -> TResult
+override FunctionInjection.TracingFunctionDecorator.InvokeAsync<TResult>(FunctionInjection.FunctionInvocation! invocation, System.Func<System.Threading.Tasks.Task<TResult>!>! next) -> System.Threading.Tasks.Task<TResult>!
+static FunctionInjection.FunctionDecoratorServiceCollectionExtensions.AddFunctionDecorator<TDecorator>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<FunctionInjection.FunctionMetadata!, bool>? filter = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static FunctionInjection.FunctionDecoratorServiceCollectionExtensions.AddFunctionMetrics(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<FunctionInjection.FunctionMetadata!, bool>? filter = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static FunctionInjection.FunctionDecoratorServiceCollectionExtensions.AddFunctionTracing(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<FunctionInjection.FunctionMetadata!, bool>? filter = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static FunctionInjection.FunctionMetadata.operator !=(FunctionInjection.FunctionMetadata? left, FunctionInjection.FunctionMetadata? right) -> bool
+static FunctionInjection.FunctionMetadata.operator ==(FunctionInjection.FunctionMetadata? left, FunctionInjection.FunctionMetadata? right) -> bool
+static FunctionInjection.FunctionServiceCollectionExtensions.AddFunction<TDependency, TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<TDependency, TFunction!>! factory) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.FunctionServiceCollectionExtensions.AddFunction<TDependency1, TDependency2, TDependency3, TDependency4, TDependency5, TDependency6, TDependency7, TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<TDependency1, TDependency2, TDependency3, TDependency4, TDependency5, TDependency6, TDependency7, TFunction!>! factory) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.FunctionServiceCollectionExtensions.AddFunction<TDependency1, TDependency2, TDependency3, TDependency4, TDependency5, TDependency6, TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<TDependency1, TDependency2, TDependency3, TDependency4, TDependency5, TDependency6, TFunction!>! factory) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.FunctionServiceCollectionExtensions.AddFunction<TDependency1, TDependency2, TDependency3, TDependency4, TDependency5, TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<TDependency1, TDependency2, TDependency3, TDependency4, TDependency5, TFunction!>! factory) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.FunctionServiceCollectionExtensions.AddFunction<TDependency1, TDependency2, TDependency3, TDependency4, TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<TDependency1, TDependency2, TDependency3, TDependency4, TFunction!>! factory) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.FunctionServiceCollectionExtensions.AddFunction<TDependency1, TDependency2, TDependency3, TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<TDependency1, TDependency2, TDependency3, TFunction!>! factory) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.FunctionServiceCollectionExtensions.AddFunction<TDependency1, TDependency2, TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<TDependency1, TDependency2, TFunction!>! factory) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.FunctionServiceCollectionExtensions.AddFunction<TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, TFunction!>! factory) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.FunctionServiceCollectionExtensions.AddFunction<TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<TFunction!>! factory) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.FunctionServiceCollectionExtensions.ReplaceFunction<TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, TFunction! function) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static FunctionInjection.FunctionServiceProviderExtensions.ValidateFunctions(this System.IServiceProvider! serviceProvider) -> void
+static FunctionInjection.GeneratedFunctions.Add<TFunction>(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<FunctionInjection.FunctionDependencies, TFunction!>! factory, System.Func<TFunction!, FunctionInjection.FunctionPipeline!, TFunction!>? intercept, Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime, params System.Type![]! dependencies) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.GeneratedFunctions.TryAddAssembly(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Reflection.Assembly! assembly) -> bool
+static FunctionInjection.NoResult.operator !=(FunctionInjection.NoResult left, FunctionInjection.NoResult right) -> bool
+static FunctionInjection.NoResult.operator ==(FunctionInjection.NoResult left, FunctionInjection.NoResult right) -> bool
+virtual FunctionInjection.FunctionDecorator.Invoke<TResult>(FunctionInjection.FunctionInvocation! invocation, System.Func<TResult>! next) -> TResult
+virtual FunctionInjection.FunctionDecorator.InvokeAsync<TResult>(FunctionInjection.FunctionInvocation! invocation, System.Func<System.Threading.Tasks.Task<TResult>!>! next) -> System.Threading.Tasks.Task<TResult>!
+~override FunctionInjection.NoResult.Equals(object obj) -> bool
+~override FunctionInjection.NoResult.ToString() -> string

@@ -1,0 +1,28 @@
+<Project>
+  <!-- What every project of the repository shares; a project says only what is its own. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    Source Link: the symbols of the build point to the sources of its commit on GitHub, so that whoever steps
+    into the library from another project, or reads a stack trace, sees the code it was built from. The .NET
+    SDK brings Source Link and reads the commit and the remote from git; these settings complete it.
+  -->
+  <PropertyGroup>
+    <!-- The repository and the commit go in the package too. -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <!-- The files the build writes (generated code, assembly info) go inside the symbols: GitHub does not have them. -->
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <!-- The symbols in a package of their own, next to the library's, for symbol servers such as nuget.org. -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <!-- On GitHub Actions the paths inside the symbols lose the folder of the machine: the same build anywhere. -->
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+</Project>

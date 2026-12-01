@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FunctionInjection.AI/FunctionInjection.AI.csproj" />
+    <Project Path="src/FunctionInjection.Generators/FunctionInjection.Generators.csproj" />
+    <Project Path="src/FunctionInjection.Mcp/FunctionInjection.Mcp.csproj" />
+    <Project Path="src/FunctionInjection/FunctionInjection.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FunctionInjection.Tests.Library/FunctionInjection.Tests.Library.csproj" />
+    <Project Path="tests/FunctionInjection.Tests/FunctionInjection.Tests.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/FunctionInjection.Benchmarks/FunctionInjection.Benchmarks.csproj" />
+  </Folder>
+</Solution>

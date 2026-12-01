@@ -1,0 +1,3 @@
+#nullable enable
+FunctionInjection.Mcp.FunctionMcpServerBuilderExtensions
+static FunctionInjection.Mcp.FunctionMcpServerBuilderExtensions.WithFunctionTools(this Microsoft.Extensions.DependencyInjection.IMcpServerBuilder! builder, System.Func<FunctionInjection.FunctionMetadata!, bool>! filter, System.Action<FunctionInjection.FunctionMetadata!, ModelContextProtocol.Server.McpServerToolCreateOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IMcpServerBuilder!
