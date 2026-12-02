@@ -126,11 +126,35 @@ pre {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: var(--mono);
   font-weight: 700;
   font-size: 16px;
   color: var(--text);
   text-decoration: none;
+}
+
+/* The mark of the favicon: the f of a function and its dot, on the surface of the code windows. */
+.brand-mark {
+  flex: none;
+}
+
+.brand-mark rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+}
+
+.brand-mark path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.brand-mark circle {
+  fill: var(--accent);
 }
 
 .brand:hover {
