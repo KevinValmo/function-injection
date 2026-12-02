@@ -32,6 +32,45 @@
   <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+
+  <!-- For search engines and AI assistants: what the library is and who wrote it. Data, nothing runs.
+       The author is the same Person as on kevinvalmo.github.io; the version changes with each release,
+       like the facts of the hero. -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareSourceCode",
+          "@id": "https://kevinvalmo.github.io/function-injection/#library",
+          "name": "Function Injection",
+          "description": "A .NET library where every operation of an application is a function: a delegate type, made by a factory that takes its dependencies, registered as a service by a source generator. As fast as an interface call.",
+          "url": "https://kevinvalmo.github.io/function-injection/",
+          "codeRepository": "https://github.com/KevinValmo/function-injection",
+          "programmingLanguage": { "@type": "ComputerLanguage", "name": "C#" },
+          "runtimePlatform": [".NET 10", ".NET 11"],
+          "version": "0.1.0-preview.1",
+          "license": "https://opensource.org/license/mit",
+          "keywords": ["dotnet", "csharp", "dependency injection", "source generator", "MediatR alternative", "NuGet"],
+          "sameAs": [
+            "https://github.com/KevinValmo/function-injection",
+            "https://www.nuget.org/packages/FunctionInjection"
+          ],
+          "author": { "@id": "https://kevinvalmo.github.io/#person" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://kevinvalmo.github.io/#person",
+          "name": "Kevin Valmorbida",
+          "url": "https://kevinvalmo.github.io/",
+          "sameAs": [
+            "https://www.linkedin.com/in/kevinvalmorbida/",
+            "https://github.com/KevinValmo"
+          ]
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -173,7 +212,7 @@ app.MapGet(<span class="s">"/orders/{id}"</span>, <span class="k">async</span> (
 
     <section class="section" id="features" aria-labelledby="features-title">
       <div class="container">
-        <p class="section-number">03</p>
+        <p class="section-number">04</p>
         <h2 id="features-title">What comes with it.</h2>
         <ul class="features">
           <li><h3>Source generator</h3><p>[Function] on a factory. What cannot be registered fails the build, FI001 to FI009.</p></li>

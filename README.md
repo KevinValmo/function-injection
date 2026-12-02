@@ -325,7 +325,7 @@ dotnet run -c Release --project benchmarks/FunctionInjection.Benchmarks -- --fil
 | `tests/FunctionInjection.Tests` | The tests |
 | `tests/FunctionInjection.Tests.Library` | A project whose functions the tests register from outside, with `[FunctionRegistrations]` |
 | `benchmarks/FunctionInjection.Benchmarks` | The same operation as a service, a function, with MediatR and with Mediator: [the results](https://github.com/KevinValmo/function-injection/blob/main/benchmarks/README.md) |
-| `site` | The website: plain HTML and CSS, with its fonts, published on GitHub Pages by `.github/workflows/pages.yml` on every push to `main` that changes it |
+| `site` | The website: plain HTML and CSS, with its fonts, its structured data for search engines and an `llms.txt` for AI assistants, published on GitHub Pages by `.github/workflows/pages.yml` on every push to `main` that changes it. The version in its facts and in its structured data is written by hand: it changes with each release |
 | `tools/og-image` | The image social networks show when the site is shared, as HTML: `site/og-image.png` is a screenshot of it, the command is in the file |
 
 - **Settings.** What the projects share is in `Directory.Build.props`, the versions of the packages in `Directory.Packages.props`. The libraries are built with their XML documentation and the analyzers .NET recommends for code that others call.

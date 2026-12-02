@@ -1,0 +1,60 @@
+# Function Injection
+
+> A .NET library where every operation of an application is a function: a delegate type, made by a static factory that takes its dependencies as parameters, and registered as a service by a source generator. Whoever needs the operation asks for the delegate and calls it, with nothing in between: as fast as a call through an interface. For .NET 10 and .NET 11, ready for the unions of C# 15, MIT license, package `FunctionInjection` on NuGet (preview).
+
+Install:
+
+```powershell
+dotnet add package FunctionInjection --prerelease
+```
+
+The core of it, all in the `FunctionInjection` namespace:
+
+```csharp
+public delegate Task<Order?> GetOrderById(Guid id, CancellationToken cancellationToken);
+
+public static class OrderFunctions
+{
+    [Function]
+    public static GetOrderById GetOrderById(IOrderRepository orders) => orders.GetAsync;
+}
+
+builder.Services.AddFunctions(); // written by the source generator, one per project
+
+app.MapGet("/orders/{id}", (Guid id, GetOrderById getOrderById, CancellationToken ct) => getOrderById(id, ct));
+```
+
+Things to know when writing code with it:
+
+- Functions are scoped unless `[Function(Lifetime = ...)]` or `WithLifetime` says otherwise.
+- Each delegate type is registered once; two factories for the same delegate fail the build (FI006). The generator reports what cannot be registered as errors FI001 to FI009.
+- A factory depends on another function by taking its delegate type as a parameter.
+- `[FunctionMetadata]` on the delegate gives the name, description and tags; `IFunctionCatalog` lists every function.
+- `AddFunctionDecorator<T>(filter)` puts one decorator in front of many functions; `Decorate` wraps one function registered by hand.
+- `ReplaceFunction<T>` swaps a function for a fake in tests; `ValidateFunctions()` creates them all once.
+- A function can return a C# 15 union; the caller's `switch` needs no default case.
+- There is no dispatch by request type and no notifications: an operation has one implementation and the caller names its type.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/KevinValmo/function-injection/main/README.md): the whole documentation, as Markdown
+- [Coming from MediatR](https://github.com/KevinValmo/function-injection#coming-from-mediatr): the same concepts side by side, and how to move step by step
+- [Registration with the source generator](https://github.com/KevinValmo/function-injection#registration-with-the-source-generator): `[Function]`, generic factories, `[FunctionRegistrations]` for a project called by another one
+- [Diagnostics](https://github.com/KevinValmo/function-injection#diagnostics): the errors FI001 to FI009 and what each one means
+- [Registration by hand](https://github.com/KevinValmo/function-injection#registration-by-hand): `AddFunction` and the fluent settings
+- [Rules](https://github.com/KevinValmo/function-injection#rules): lifetimes, uniqueness, when a registration becomes fixed
+- [Results as unions (C# 15)](https://github.com/KevinValmo/function-injection#results-as-unions-c-15): a function with more than one outcome
+- [Decorators](https://github.com/KevinValmo/function-injection#decorators): around one function or many, tracing and metrics included
+- [Tools for AI and MCP](https://github.com/KevinValmo/function-injection#tools-for-ai-and-mcp): the functions as tools for Microsoft.Extensions.AI and for an MCP server
+- [Tests and startup](https://github.com/KevinValmo/function-injection#tests-and-startup): `ReplaceFunction` and `ValidateFunctions`
+
+## Packages
+
+- [FunctionInjection](https://www.nuget.org/packages/FunctionInjection): the library and the source generator
+- [FunctionInjection.AI](https://www.nuget.org/packages/FunctionInjection.AI): the functions as tools for a chat client of Microsoft.Extensions.AI
+- [FunctionInjection.Mcp](https://www.nuget.org/packages/FunctionInjection.Mcp): the functions as tools of an MCP server
+
+## Optional
+
+- [Benchmarks](https://github.com/KevinValmo/function-injection/blob/main/benchmarks/README.md): the same operation as an interface, a function, with MediatR and with Mediator
+- [Source code](https://github.com/KevinValmo/function-injection): MIT license, by [Kevin Valmorbida](https://kevinvalmo.github.io/)
