@@ -342,3 +342,7 @@ The packages go to nuget.org from GitHub Actions, with [trusted publishing](http
 3. `.github/workflows/publish.yml` checks that the tag matches the version and that the commit is on `main`, then builds, runs the tests, packs and pushes the packages with their symbols.
 
 A version on nuget.org cannot be deleted, only unlisted. Once a version is out, the entries of `PublicAPI.Unshipped.txt` move to `PublicAPI.Shipped.txt` and those of `AnalyzerReleases.Unshipped.md` to `AnalyzerReleases.Shipped.md`, and `PackageValidationBaselineVersion` makes package validation compare the next version with it.
+
+## Author
+
+Function Injection is written by [Kevin Valmorbida](https://kevinvalmo.github.io/).
