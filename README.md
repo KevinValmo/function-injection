@@ -27,6 +27,7 @@ app.MapGet("/orders/{id}", (Guid id, GetOrderById getOrderById, CancellationToke
 - **Tools.** The functions of the catalog as tools for a chat client of `Microsoft.Extensions.AI` and for an MCP server.
 - **Tests and startup.** `ReplaceFunction` puts a fake in place of a function; `ValidateFunctions` creates them all once.
 - **Speed.** A call is a call of a delegate: as fast as an interface, 19 to 28 times faster than a mediator ([benchmarks](https://github.com/KevinValmo/function-injection/blob/main/benchmarks/README.md)).
+- **C# 15 ready.** A function can return a union: each outcome a type, every case of the caller's `switch` checked by the compiler ([example](https://github.com/KevinValmo/function-injection#results-as-unions-c-15)).
 
 Everything is in the `FunctionInjection` namespace, one `using` for the attributes, the registration and the decorators; the tools are in `FunctionInjection.AI` and `FunctionInjection.Mcp`.
 
@@ -174,6 +175,30 @@ public static GetOrderSummary GetOrderSummary(GetOrderById getOrderById) => asyn
 ```
 
 The same serves when only some callers need a behaviour, such as a transaction around one operation: a function with a type of its own that calls the other one, instead of a decorator that every caller gets.
+
+## Results as unions (C# 15)
+
+A function that can end in more than one way returns a union of C# 15, which comes with .NET 11: each outcome is a type of its own, the function returns one of them, and the caller's `switch` needs no default case, because the compiler knows every case.
+
+```csharp
+public sealed record NotFound(Guid Id);
+public readonly union OrderResult(Order, NotFound);
+
+public delegate Task<OrderResult> GetOrderById(Guid id, CancellationToken cancellationToken);
+
+[Function]
+public static GetOrderById GetOrderById(IOrderRepository orders) => async (id, cancellationToken) =>
+    await orders.FindAsync(id, cancellationToken) is { } order ? order : new NotFound(id);
+
+app.MapGet("/orders/{id}", async (Guid id, GetOrderById getOrderById, CancellationToken ct) =>
+    await getOrderById(id, ct) switch
+    {
+        Order order => Results.Ok(order),
+        NotFound => Results.NotFound(),
+    });
+```
+
+For the library a union is a result like any other: the generator registers the function and the decorators see the union as `TResult`, as the tests check on .NET 11.
 
 ## Decorators
 

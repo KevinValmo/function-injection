@@ -65,6 +65,7 @@
         <div><dt>Package</dt><dd>FunctionInjection</dd></div>
         <div><dt>Version</dt><dd>0.1.0-preview.1</dd></div>
         <div><dt>Targets</dt><dd>.NET 10, .NET 11</dd></div>
+        <div><dt>Language</dt><dd><a href="#unions">C# 15 ready</a></dd></div>
         <div><dt>Dependencies</dt><dd>none on .NET 11</dd></div>
         <div><dt>Generator</dt><dd>included</dd></div>
         <div><dt>License</dt><dd>MIT</dd></div>
@@ -96,9 +97,41 @@ app.MapGet(<span class="s">"/orders/{id}"</span>, (<span class="t">Guid</span> i
       </div>
     </section>
 
-    <section class="section" id="benchmarks" aria-labelledby="benchmarks-title">
+    <section class="section" id="unions" aria-labelledby="unions-title">
       <div class="container">
         <p class="section-number">02</p>
+        <h2 id="unions-title">C# 15 ready: results as unions.</h2>
+        <p class="section-intro">A function that can end in more than one way returns a union. Each outcome is a type of its own; the endpoint switches on them, and the compiler checks that every case is handled.</p>
+        <div class="code-window">
+          <div class="code-title"><span class="dot" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span>Orders.cs · Program.cs · C# 15</div>
+<pre tabindex="0"><code><span class="c">// Orders.cs</span>
+<span class="k">public sealed record</span> <span class="t">NotFound</span>(<span class="t">Guid</span> Id);
+<span class="k">public readonly union</span> <span class="t">OrderResult</span>(<span class="t">Order</span>, <span class="t">NotFound</span>);
+
+<span class="k">public delegate</span> <span class="t">Task</span>&lt;<span class="t">OrderResult</span>&gt; <span class="t">GetOrderById</span>(<span class="t">Guid</span> id, <span class="t">CancellationToken</span> cancellationToken);
+
+<span class="k">public static class</span> <span class="t">OrderFunctions</span>
+{
+    [<span class="a">Function</span>]
+    <span class="k">public static</span> <span class="t">GetOrderById</span> GetOrderById(<span class="t">IOrderRepository</span> orders) =&gt; <span class="k">async</span> (id, cancellationToken) =&gt;
+        <span class="k">await</span> orders.FindAsync(id, cancellationToken) <span class="k">is</span> { } order ? order : <span class="k">new</span> <span class="t">NotFound</span>(id);
+}
+
+<span class="c">// Program.cs</span>
+app.MapGet(<span class="s">"/orders/{id}"</span>, <span class="k">async</span> (<span class="t">Guid</span> id, <span class="t">GetOrderById</span> getOrderById, <span class="t">CancellationToken</span> ct) =&gt;
+    <span class="k">await</span> getOrderById(id, ct) <span class="k">switch</span>
+    {
+        <span class="t">Order</span> order =&gt; <span class="t">Results</span>.Ok(order),
+        <span class="t">NotFound</span> =&gt; <span class="t">Results</span>.NotFound(),
+    });</code></pre>
+        </div>
+        <p class="source">No default case: add an outcome to the union and the compiler names it, with warning CS8509, in every switch that does not handle it. Built and run on .NET 11 with the package from nuget.org; the tests of the library cover the generator and the decorators with unions.</p>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks" aria-labelledby="benchmarks-title">
+      <div class="container">
+        <p class="section-number">03</p>
         <h2 id="benchmarks-title">As fast as an interface.</h2>
         <p class="section-intro">The same operation four ways, from a scoped repository. Mean time of one call, of one call with a behaviour in front, and of a whole request with its scope.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark results">

@@ -20,8 +20,12 @@ public sealed class GeneratedRegistrationTests
 
         Assert.Equal(
             [
-                "AddAsync", "Audited", "Default<Int32>", "Default<String>", "Describe", "Echo", "Fail", "Flush", "GetNow",
-                "Length", "NeedsMissing", "Reset", "SumOfEight", "Touch", "numbers.total", "orders.find",
+                "AddAsync", "Audited", "Default<Int32>", "Default<String>", "Describe", "Echo", "Fail",
+#if NET11_0_OR_GREATER
+                // The function that returns a C# 15 union: UnionTests.
+                "FindInvoice",
+#endif
+                "Flush", "GetNow", "Length", "NeedsMissing", "Reset", "SumOfEight", "Touch", "numbers.total", "orders.find",
             ],
             names);
     }
