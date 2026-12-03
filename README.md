@@ -346,3 +346,5 @@ A version on nuget.org cannot be deleted, only unlisted. Once a version is out, 
 ## Author
 
 Function Injection is written by [Kevin Valmorbida](https://kevinvalmo.github.io/).
+
+Also by the author: [dbmcp](https://kevinvalmo.github.io/dbmcp/), an MCP server that gives AI agents read-only access to SQL Server, PostgreSQL, SQLite and Oracle.

@@ -491,3 +491,7 @@ pre {
   display: flex;
   gap: 20px;
 }
+
+.site-footer .also {
+  flex-basis: 100%;
+}

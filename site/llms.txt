@@ -58,3 +58,4 @@ Things to know when writing code with it:
 
 - [Benchmarks](https://github.com/KevinValmo/function-injection/blob/main/benchmarks/README.md): the same operation as an interface, a function, with MediatR and with Mediator
 - [Source code](https://github.com/KevinValmo/function-injection): MIT license, by [Kevin Valmorbida](https://kevinvalmo.github.io/)
+- [dbmcp](https://kevinvalmo.github.io/dbmcp/): an MCP server by the same author, read-only access to SQL Server, PostgreSQL, SQLite and Oracle for AI agents
