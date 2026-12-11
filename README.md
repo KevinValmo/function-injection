@@ -1,3 +1,5 @@
+[![Function Injection, library for .NET: every operation as a function, with a factory marked \[Function\].](https://raw.githubusercontent.com/KevinValmo/function-injection/main/site/og-image.png)](https://kevinvalmo.github.io/function-injection/)
+
 # Function Injection
 
 [![NuGet](https://img.shields.io/nuget/vpre/FunctionInjection.svg)](https://www.nuget.org/packages/FunctionInjection)
