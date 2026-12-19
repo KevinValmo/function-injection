@@ -23,7 +23,7 @@
     <!-- Checks that the two versions of .NET get the same API; once a version is out, also that the next one keeps it. -->
     <EnablePackageValidation>true</EnablePackageValidation>
     <!-- The last version on nuget.org, the one the next must stay compatible with: updated after each release. -->
-    <PackageValidationBaselineVersion>0.1.0-preview.1</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <ItemGroup>
