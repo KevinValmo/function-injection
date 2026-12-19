@@ -2,7 +2,7 @@
 
 # Function Injection
 
-[![NuGet](https://img.shields.io/nuget/vpre/FunctionInjection.svg)](https://www.nuget.org/packages/FunctionInjection)
+[![NuGet](https://img.shields.io/nuget/v/FunctionInjection.svg)](https://www.nuget.org/packages/FunctionInjection)
 [![ci](https://github.com/KevinValmo/function-injection/actions/workflows/ci.yml/badge.svg)](https://github.com/KevinValmo/function-injection/actions/workflows/ci.yml)
 
 Every operation in an application as a function: a delegate type, built by a factory that takes its dependencies and registered as a service. Code that needs the operation injects the delegate and calls it.
@@ -42,7 +42,7 @@ A one-method interface gets close to the first two, at the cost of an interface,
 ## Install
 
 ```powershell
-dotnet add package FunctionInjection --prerelease
+dotnet add package FunctionInjection
 ```
 
 The package contains the library, for .NET 10 and .NET 11, and the source generator: `[Function]` works as soon as it is installed. `FunctionInjection.AI` and `FunctionInjection.Mcp` add tools for chat clients and MCP servers.

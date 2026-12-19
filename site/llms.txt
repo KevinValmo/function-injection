@@ -1,11 +1,11 @@
 # Function Injection
 
-> A .NET library where every operation of an application is a function: a delegate type, made by a static factory that takes its dependencies as parameters, and registered as a service by a source generator. Whoever needs the operation asks for the delegate and calls it, with nothing in between: as fast as a call through an interface. For .NET 10 and .NET 11, ready for the unions of C# 15, MIT license, package `FunctionInjection` on NuGet (preview).
+> A .NET library where every operation of an application is a function: a delegate type, made by a static factory that takes its dependencies as parameters, and registered as a service by a source generator. Whoever needs the operation asks for the delegate and calls it, with nothing in between: as fast as a call through an interface. For .NET 10 and .NET 11, ready for the unions of C# 15, MIT license, package `FunctionInjection` on NuGet.
 
 Install:
 
 ```powershell
-dotnet add package FunctionInjection --prerelease
+dotnet add package FunctionInjection
 ```
 
 The core of it, all in the `FunctionInjection` namespace:
