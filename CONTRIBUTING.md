@@ -34,8 +34,8 @@ dotnet run -c Release --project benchmarks/FunctionInjection.Benchmarks -- --fil
 
 Packages are published to nuget.org from GitHub Actions using [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing): no API key is stored anywhere.
 
-1. `Version` in `Directory.Build.props` sets the version of all three packages: `0.1.0-preview.1`, then `0.1.0-preview.2` or `0.1.0`.
-2. Pushing a tag with the same version, on a commit on `main`, publishes it: `git tag v0.1.0-preview.1`, then `git push origin v0.1.0-preview.1`.
+1. `Version` in `Directory.Build.props` sets the version of all three packages: `0.1.0`, then `0.1.1`, `0.2.0-preview.1` or `0.2.0`.
+2. Pushing a tag with the same version, on a commit on `main`, publishes it: `git tag v0.1.0`, then `git push origin v0.1.0`.
 3. `.github/workflows/publish.yml` checks that the tag matches the version and that the commit is on `main`, then builds, runs the tests, packs, and pushes the packages with their symbols.
 
-A version on nuget.org cannot be deleted, only unlisted. After a release, move the entries of `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt` and those of `AnalyzerReleases.Unshipped.md` into `AnalyzerReleases.Shipped.md`, and set `PackageValidationBaselineVersion` to the released version so that package validation compares the next one against it.
+A version on nuget.org cannot be deleted, only unlisted. After a release, move the entries of `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt` and those of `AnalyzerReleases.Unshipped.md` into `AnalyzerReleases.Shipped.md` under `## Release <version>`, and set `PackageValidationBaselineVersion` to the released version so that package validation compares the next one against it. The analyzers of Roslyn accept only numbers in that heading, such as `0.2.0`: after a preview, the rules stay in `AnalyzerReleases.Unshipped.md` until the version without a suffix.
