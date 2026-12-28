@@ -9,7 +9,8 @@ namespace FunctionInjection.Generators;
 /// <summary>
 /// Writes the registration of an assembly: one registration for each factory method marked with
 /// <c>[Function]</c>, with the method's parameters as dependencies. It is the body of the partial method
-/// marked with <c>[FunctionRegistrations]</c>, or else an internal <c>AddFunctions</c>.
+/// marked with <c>[FunctionRegistrations]</c>, or else an internal <c>AddFunctions</c>. For the functions
+/// registered by hand, with <c>AddFunction</c>, it writes the wrapper that lets decorators in front of them.
 /// </summary>
 [Generator]
 public sealed class FunctionRegistrationGenerator : IIncrementalGenerator
@@ -17,6 +18,8 @@ public sealed class FunctionRegistrationGenerator : IIncrementalGenerator
     private const string FunctionAttribute = "FunctionInjection.FunctionAttribute";
     private const string FunctionMetadataAttribute = "FunctionInjection.FunctionMetadataAttribute";
     private const string FunctionRegistrationsAttribute = "FunctionInjection.FunctionRegistrationsAttribute";
+    private const string RegistrationByHand = "FunctionInjection.FunctionServiceCollectionExtensions";
+    private const string AddFunction = "AddFunction";
     private const string Generated = "global::FunctionInjection.GeneratedFunctions";
     private const string ServiceCollectionType = "Microsoft.Extensions.DependencyInjection.IServiceCollection";
     // The version of the generator that wrote the code, as the attribute asks.
@@ -53,7 +56,81 @@ public sealed class FunctionRegistrationGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(
             results.Combine(methods).Combine(rootNamespace).Combine(assemblyName),
             static (context, input) => Emit(context, input.Left.Left.Left, input.Left.Left.Right, input.Left.Right ?? input.Right));
+
+        // The functions registered by hand: each delegate type once, in an order that does not depend on the files.
+        var wrappers = context.SyntaxProvider
+            .CreateSyntaxProvider(
+                static (node, _) => node is InvocationExpressionSyntax call && CalledName(call)?.Identifier.ValueText == AddFunction,
+                static (context, cancellationToken) => ParseCall(context, cancellationToken))
+            .Collect()
+            .Select(static (wrappers, _) => new EquatableArray<WrapperModel>(
+            [
+                .. wrappers
+                    .OfType<WrapperModel>()
+                    .Distinct()
+                    .OrderBy(wrapper => wrapper.DelegateType, StringComparer.Ordinal),
+            ]));
+
+        context.RegisterSourceOutput(wrappers, static (context, wrappers) =>
+        {
+            if (wrappers.Count > 0)
+            {
+                context.AddSource("FunctionWrappers.g.cs", RenderWrappers(wrappers));
+            }
+        });
     }
+
+    // The name in services.AddFunction<F>(...), services?.AddFunction<F>(...) and AddFunction<F>(services, ...).
+    private static SimpleNameSyntax? CalledName(InvocationExpressionSyntax call) => call.Expression switch
+    {
+        MemberAccessExpressionSyntax access => access.Name,
+        MemberBindingExpressionSyntax binding => binding.Name,
+        SimpleNameSyntax name => name,
+        _ => null,
+    };
+
+    private static WrapperModel? ParseCall(GeneratorSyntaxContext context, CancellationToken cancellationToken)
+    {
+        // A call that follows code still to be generated, as in services.AddFunctions().AddFunction<F>(...), means
+        // nothing to the compiler yet: the same call is then read on services of its own.
+        var call = (InvocationExpressionSyntax)context.Node;
+        var model = context.SemanticModel;
+        var symbol = model.GetSymbolInfo(call, cancellationToken).Symbol
+            ?? model.GetSpeculativeSymbolInfo(call.SpanStart, OnServices(call), SpeculativeBindingOption.BindAsExpression).Symbol;
+        if (symbol is not IMethodSymbol method || method.ContainingType.ToDisplayString() != RegistrationByHand)
+        {
+            return null;
+        }
+
+        // The function is the last type argument, written in the call or inferred from the factory.
+        var delegateType = method.TypeArguments.Last();
+        return CanBeNamed(delegateType, model.Compilation) && InterceptExpression(delegateType) is { } intercept
+            ? new WrapperModel(FullName(delegateType), intercept)
+            : null;
+    }
+
+    private static InvocationExpressionSyntax OnServices(InvocationExpressionSyntax call) =>
+        SyntaxFactory.InvocationExpression(
+            SyntaxFactory.MemberAccessExpression(
+                SyntaxKind.SimpleMemberAccessExpression,
+                SyntaxFactory.ParseExpression($"global::{RegistrationByHand}"),
+                CalledName(call)!),
+            call.ArgumentList.WithArguments(call.ArgumentList.Arguments.Insert(
+                0,
+                SyntaxFactory.Argument(SyntaxFactory.ParseExpression($"default(global::{ServiceCollectionType})!")))));
+
+    // Whether the generated code can write the type: it is in a file of its own, outside of any class or method.
+    private static bool CanBeNamed(ITypeSymbol type, Compilation compilation) => type switch
+    {
+        INamedTypeSymbol named =>
+            named is { TypeKind: not TypeKind.Error, IsAnonymousType: false, IsFileLocal: false }
+            && compilation.IsSymbolAccessibleWithin(named, compilation.Assembly)
+            && (named.ContainingType is null || CanBeNamed(named.ContainingType, compilation))
+            && named.TypeArguments.All(argument => CanBeNamed(argument, compilation)),
+        IArrayTypeSymbol array => CanBeNamed(array.ElementType, compilation),
+        IDynamicTypeSymbol => true,
+        _ => false,
+    };
 
     private static RegistrationMethodResult ParseRegistrationMethod(GeneratorAttributeSyntaxContext context)
     {
@@ -255,10 +332,11 @@ public sealed class FunctionRegistrationGenerator : IIncrementalGenerator
             || invoke.ReturnsByRef
             || invoke.ReturnsByRefReadonly
             || invoke.ReturnType.IsRefLikeType
+            || HasPointers(invoke.ReturnType)
             || invoke.Parameters.Any(parameter =>
                 parameter.RefKind != RefKind.None
                 || parameter.Type.IsRefLikeType
-                || parameter.Type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer))
+                || HasPointers(parameter.Type)))
         {
             return null;
         }
@@ -280,6 +358,15 @@ public sealed class FunctionRegistrationGenerator : IIncrementalGenerator
 
         return $"static (inner, pipeline) => ({names}) => pipeline.{method}(() => inner({names}), {arguments})";
     }
+
+    // A lambda that takes or returns pointers, or arrays of them, has to be in unsafe code.
+    private static bool HasPointers(ITypeSymbol type) => type switch
+    {
+        IPointerTypeSymbol or IFunctionPointerTypeSymbol => true,
+        IArrayTypeSymbol array => HasPointers(array.ElementType),
+        INamedTypeSymbol named => named.TypeArguments.Any(HasPointers),
+        _ => false,
+    };
 
     // The name the catalog gives the function at run time: the one of [FunctionMetadata], or the
     // delegate type name with its type arguments (Func<Int32, String>).
@@ -407,6 +494,31 @@ public sealed class FunctionRegistrationGenerator : IIncrementalGenerator
         source.AppendLine($"    [{GeneratedCode}]");
         source.AppendLine($"    {method.Signature}");
         AppendBody(source, functions, method.Parameter, $"typeof({method.ContainingType})", method.ReturnsServices);
+        source.AppendLine("}");
+        return source.ToString();
+    }
+
+    // In a class only this file sees, run by the runtime before any other code of the assembly. No warnings: the
+    // project has already answered for a delegate that is obsolete or experimental, where it registers it.
+    private static string RenderWrappers(EquatableArray<WrapperModel> wrappers)
+    {
+        var source = Header(null);
+        source.AppendLine("#pragma warning disable");
+        source.AppendLine();
+        source.AppendLine("/// <summary>What puts decorators in front of the functions this assembly registers by hand, with <c>AddFunction</c>.</summary>");
+        source.AppendLine($"[{GeneratedCode}]");
+        source.AppendLine("file static class FunctionWrappers");
+        source.AppendLine("{");
+        source.AppendLine("    [global::System.Runtime.CompilerServices.ModuleInitializer]");
+        source.AppendLine("    internal static void Add()");
+        source.AppendLine("    {");
+        foreach (var wrapper in wrappers)
+        {
+            source.AppendLine($"        {Generated}.AddWrapper<{wrapper.DelegateType}>(");
+            source.AppendLine($"            {wrapper.Intercept});");
+        }
+
+        source.AppendLine("    }");
         source.AppendLine("}");
         return source.ToString();
     }

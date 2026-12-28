@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace FunctionInjection.Tests;
 
-/// <summary>The decorators added with AddFunctionDecorator, in front of the generated functions.</summary>
+/// <summary>The decorators added with AddFunctionDecorator, in front of the functions: generated, or registered by hand.</summary>
 public sealed class FunctionDecoratorTests
 {
     private sealed class Recorder
@@ -196,20 +196,105 @@ public sealed class FunctionDecoratorTests
     }
 
     [Fact]
-    public void A_function_written_by_hand_is_not_decorated()
+    public async Task A_function_registered_by_hand_is_decorated_however_its_factory_gets_its_dependencies()
     {
         var (provider, recorder) = Build(services =>
         {
             services.AddFunctionDecorator<Recording>();
             services.AddFunction<Func<int>>(() => () => 1);
+            services.AddFunction<Clock, ByHand>(clock => async value =>
+            {
+                await Task.Yield();
+                return clock.Now + value;
+            });
+            services.AddFunction<Func<string, int>>(provider => text => text.Length + provider.GetRequiredService<Clock>().Now);
+        });
+        await using var _ = provider;
+        await using var scope = provider.CreateAsyncScope();
+
+        Assert.Equal(1, scope.ServiceProvider.GetRequiredService<Func<int>>()());
+        Assert.Equal(50, await scope.ServiceProvider.GetRequiredService<ByHand>()(8));
+        Assert.Equal(45, scope.ServiceProvider.GetRequiredService<Func<string, int>>()("abc"));
+
+        Assert.Equal(
+            [
+                "Func<Int32>()", "Func<Int32> = 1",
+                "async by-hand(8)", "async by-hand = 50",
+                "Func<String, Int32>(abc)", "Func<String, Int32> = 45",
+            ],
+            recorder.Lines);
+    }
+
+    [Fact]
+    public async Task A_filter_sees_the_settings_given_by_hand()
+    {
+        var (provider, recorder) = Build(services =>
+        {
+            services.AddFunctionDecorator<Recording>(function => function.Tags.Contains("worker"));
+            services.AddFunction<ByHand>(() => value => Task.FromResult(value))
+                .WithName("jobs.run")
+                .WithTags("worker")
+                .WithLifetime(ServiceLifetime.Singleton);
+            services.AddFunction<Func<int>>(() => () => 1);
+        });
+        await using var _ = provider;
+        await using var scope = provider.CreateAsyncScope();
+
+        Assert.Equal(1, scope.ServiceProvider.GetRequiredService<Func<int>>()());
+        Assert.Equal(2, await provider.GetRequiredService<ByHand>()(2));
+
+        Assert.Equal(["async jobs.run(2)", "async jobs.run = 2"], recorder.Lines);
+    }
+
+    [Fact]
+    public void The_decorators_of_many_functions_run_before_the_ones_of_a_single_function()
+    {
+        var (provider, recorder) = Build(services =>
+        {
+            services.AddFunctionDecorator<Recording>();
+            services.AddFunction<Func<int>>(() => () => 1).Decorate((inner, functions) => () =>
+            {
+                functions.GetRequiredService<Recorder>().Lines.Add("own");
+                return inner() + 1;
+            });
         });
         using var _ = provider;
         using var scope = provider.CreateScope();
 
-        Assert.Equal(1, scope.ServiceProvider.GetRequiredService<Func<int>>()());
+        Assert.Equal(2, scope.ServiceProvider.GetRequiredService<Func<int>>()());
+
+        Assert.Equal(["Func<Int32>()", "own", "Func<Int32> = 2"], recorder.Lines);
+    }
+
+    [Fact]
+    public void A_function_registered_by_hand_is_left_as_it_is_when_the_generator_cannot_name_its_type()
+    {
+        Private one = () => 1;
+        Generic<string> two = () => "two";
+        var (provider, recorder) = Build(services =>
+        {
+            services.AddFunctionDecorator<Recording>();
+            services.AddFunction<Private>(() => one);
+            AddGeneric(services, two);
+        });
+        using var _ = provider;
+        using var scope = provider.CreateScope();
+
+        Assert.Same(one, scope.ServiceProvider.GetRequiredService<Private>());
+        Assert.Same(two, scope.ServiceProvider.GetRequiredService<Generic<string>>());
 
         Assert.Empty(recorder.Lines);
     }
+
+    [FunctionMetadata(Name = "by-hand")]
+    internal delegate Task<int> ByHand(int value);
+
+    internal delegate T Generic<T>();
+
+    private delegate int Private();
+
+    private static void AddGeneric<T>(IServiceCollection services, Generic<T> function) =>
+        services.AddFunction<Generic<T>>(() => function);
 
     [Fact]
     public async Task Tracing_gives_a_span_for_each_call_and_marks_the_ones_that_fail()
@@ -231,12 +316,17 @@ public sealed class FunctionDecoratorTests
 
         // Other tests run at the same time: only the spans under this one are counted.
         using var root = new Activity("test").Start();
-        var (provider, _) = Build(services => services.AddFunctionTracing());
+        var (provider, _) = Build(services =>
+        {
+            services.AddFunctionTracing();
+            services.AddFunction<GetNow, ByHand>(getNow => value => Task.FromResult(getNow() + value)).WithTags("worker");
+        });
         await using var disposal = provider;
         await using var scope = provider.CreateAsyncScope();
 
         Assert.Equal("#42", scope.ServiceProvider.GetRequiredService<Total>()());
         await Assert.ThrowsAsync<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<Fail>()());
+        Assert.Equal(50, await scope.ServiceProvider.GetRequiredService<ByHand>()(8));
 
         Activity[] mine;
         lock (spans)
@@ -248,8 +338,13 @@ public sealed class FunctionDecoratorTests
         Assert.Equal("numbers", total.GetTagItem("function.tags"));
         Assert.Equal(ActivityStatusCode.Unset, total.Status);
         // The functions it calls are spans of their own, inside it.
-        Assert.Equal(total.SpanId, Assert.Single(mine, span => span.DisplayName == "GetNow").ParentSpanId);
+        Assert.Single(mine, span => span.DisplayName == "GetNow" && span.ParentSpanId == total.SpanId);
         Assert.Equal(total.SpanId, Assert.Single(mine, span => span.DisplayName == "Describe").ParentSpanId);
+
+        // A function registered by hand is traced like a generated one.
+        var byHand = Assert.Single(mine, span => span.DisplayName == "by-hand");
+        Assert.Equal("worker", byHand.GetTagItem("function.tags"));
+        Assert.Single(mine, span => span.DisplayName == "GetNow" && span.ParentSpanId == byHand.SpanId);
 
         var failed = Assert.Single(mine, span => span.DisplayName == "Fail");
         Assert.Equal(ActivityStatusCode.Error, failed.Status);

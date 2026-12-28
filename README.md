@@ -229,7 +229,7 @@ A decorator that needs no services takes only the inner function. Decorators wra
 
 ### Many functions at once
 
-`AddFunctionDecorator` puts one decorator in front of every function registered by the source generator, whatever its signature, or in front of those a filter accepts:
+`AddFunctionDecorator` puts one decorator in front of every function, marked with `[Function]` or registered by hand, whatever its signature, or in front of those a filter accepts:
 
 ```csharp
 public sealed class Timing(ILogger<Timing> logger) : FunctionDecorator
@@ -256,7 +256,9 @@ builder.Services.AddFunctionDecorator<InTransaction>(function => function.Tags.C
 - `FunctionInvocation` exposes the function's catalog entry (`Function`), the services it was created from (`Services`) and the call's arguments (`Arguments`, boxed only when read).
 - The decorator is a service, created along with the function from the same services: transient unless registered otherwise. The last one added runs first, and all of them run before those added with `Decorate`.
 - A function with no decorators is exactly the delegate its factory returned, with nothing in between.
-- The source generator writes the wrapper that makes this work without reflection, so two kinds of function are left out: those registered by hand, and those whose signature a lambda cannot have (`ref`, `in` or `out` parameters, ref structs such as `Span<T>`).
+- The source generator writes the wrapper that makes this work without reflection: for each `[Function]`, and for each delegate type a project registers with `AddFunction`. A function is left as it is when there is no wrapper for it:
+  - its signature is one a lambda cannot have: `ref`, `in` or `out` parameters, pointers, ref structs such as `Span<T>`;
+  - it is registered by hand where the generator cannot name its delegate type: a private delegate, or a type parameter, as in a generic method that calls `AddFunction<T>`.
 
 ### Tracing and metrics
 

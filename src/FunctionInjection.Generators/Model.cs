@@ -17,6 +17,9 @@ internal sealed record FunctionModel(
     string Lifetime,
     LocationInfo? Location);
 
+/// <summary>The wrapper of a function registered by hand, with a call to AddFunction.</summary>
+internal sealed record WrapperModel(string DelegateType, string Intercept);
+
 internal sealed record DiagnosticInfo(DiagnosticDescriptor Descriptor, LocationInfo? Location, EquatableArray<string> Arguments)
 {
     public Diagnostic ToDiagnostic() =>

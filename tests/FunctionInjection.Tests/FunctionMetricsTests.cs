@@ -78,6 +78,21 @@ public sealed class FunctionMetricsTests : IDisposable
     }
 
     [Fact]
+    public void A_function_registered_by_hand_is_measured_too()
+    {
+        var services = new ServiceCollection().AddFunctionMetrics();
+        services.AddFunction<Func<string, string>>(() => text => text).WithName("by-hand.measured");
+        using var provider = services.BuildServiceProvider(validateScopes: true);
+        using var scope = provider.CreateScope();
+
+        scope.ServiceProvider.GetRequiredService<Func<string, string>>()("text");
+
+        Assert.Equal(
+            ["function.active", "function.active", "function.duration"],
+            Of("by-hand.measured").Select(measurement => measurement.Instrument));
+    }
+
+    [Fact]
     public async Task A_call_that_throws_is_recorded_with_the_type_of_the_exception_and_is_no_longer_in_progress()
     {
         await using var provider = BuildProvider();

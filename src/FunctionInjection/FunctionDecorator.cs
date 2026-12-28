@@ -6,7 +6,7 @@ namespace FunctionInjection;
 /// Behaviour around the calls of many functions at once, whatever their signature: logging, tracing,
 /// timing, a transaction. Registered with
 /// <see cref="FunctionDecoratorServiceCollectionExtensions.AddFunctionDecorator{TDecorator}"/>; it applies to
-/// the functions registered by the source generator.
+/// the functions marked with <see cref="FunctionAttribute"/> and to those registered by hand.
 /// </summary>
 /// <remarks>
 /// A function that returns a <see cref="Task"/>, a <see cref="Task{TResult}"/> or a value task goes
