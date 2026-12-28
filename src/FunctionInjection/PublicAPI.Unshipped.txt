@@ -1,2 +1,1 @@
 #nullable enable
-static FunctionInjection.GeneratedFunctions.AddWrapper<TFunction>(System.Func<TFunction!, FunctionInjection.FunctionPipeline!, TFunction!>! intercept) -> void

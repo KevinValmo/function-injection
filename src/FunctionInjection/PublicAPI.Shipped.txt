@@ -94,6 +94,7 @@ static FunctionInjection.FunctionServiceCollectionExtensions.AddFunction<TFuncti
 static FunctionInjection.FunctionServiceCollectionExtensions.ReplaceFunction<TFunction>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, TFunction! function) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static FunctionInjection.FunctionServiceProviderExtensions.ValidateFunctions(this System.IServiceProvider! serviceProvider) -> void
 static FunctionInjection.GeneratedFunctions.Add<TFunction>(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<FunctionInjection.FunctionDependencies, TFunction!>! factory, System.Func<TFunction!, FunctionInjection.FunctionPipeline!, TFunction!>? intercept, Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime, params System.Type![]! dependencies) -> FunctionInjection.FunctionRegistrationBuilder<TFunction!>!
+static FunctionInjection.GeneratedFunctions.AddWrapper<TFunction>(System.Func<TFunction!, FunctionInjection.FunctionPipeline!, TFunction!>! intercept) -> void
 static FunctionInjection.GeneratedFunctions.TryAddAssembly(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Reflection.Assembly! assembly) -> bool
 static FunctionInjection.NoResult.operator !=(FunctionInjection.NoResult left, FunctionInjection.NoResult right) -> bool
 static FunctionInjection.NoResult.operator ==(FunctionInjection.NoResult left, FunctionInjection.NoResult right) -> bool
