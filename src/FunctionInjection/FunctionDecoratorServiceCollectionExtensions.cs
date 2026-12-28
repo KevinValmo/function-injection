@@ -8,10 +8,15 @@ namespace FunctionInjection;
 public static class FunctionDecoratorServiceCollectionExtensions
 {
     /// <summary>
-    /// Puts a decorator in front of every function registered by the source generator, or of the ones
-    /// the filter accepts. The decorator is a service: it is created with the function, from the same
-    /// services, transient unless it is registered otherwise. The last decorator added runs first.
+    /// Puts a decorator in front of every function, generated or registered by hand, or of the ones the
+    /// filter accepts. The decorator is a service: it is created with the function, from the same services,
+    /// transient unless it is registered otherwise. The last decorator added runs first.
     /// </summary>
+    /// <remarks>
+    /// The source generator writes the wrapper this needs. A function is left as it is when there is none: a
+    /// lambda cannot have its signature (ref parameters, ref structs), or it is registered by hand where the
+    /// generator cannot name its delegate type (a type parameter, a private delegate).
+    /// </remarks>
     /// <typeparam name="TDecorator">The decorator.</typeparam>
     /// <param name="services">The services the functions are registered in.</param>
     /// <param name="filter">Which functions to decorate; all of them when null.</param>

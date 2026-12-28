@@ -252,7 +252,7 @@ public static class FunctionServiceCollectionExtensions
             factory,
             [.. dependencies],
             (provider, registration) => factory(new FunctionDependencies(provider, registration)),
-            intercept is null ? null : (function, pipeline) => intercept((TFunction)function, pipeline),
+            intercept,
             lifetime);
     }
 
@@ -261,7 +261,7 @@ public static class FunctionServiceCollectionExtensions
         Delegate factory,
         Type[] dependencies,
         Func<IServiceProvider, FunctionRegistration, TFunction> factoryInvoker,
-        Func<Delegate, FunctionPipeline, Delegate>? intercept = null,
+        Func<TFunction, FunctionPipeline, TFunction>? intercept = null,
         ServiceLifetime lifetime = ServiceLifetime.Scoped)
         where TFunction : Delegate
     {
@@ -279,7 +279,11 @@ public static class FunctionServiceCollectionExtensions
             throw new InvalidOperationException($"A function of type '{functionType.FullName}' is already registered.");
         }
 
-        var registration = new FunctionRegistration(CreateMetadata<TFunction>(lifetime, dependencies), intercept);
+        // A function registered by hand comes without its wrapper: the source generator gave it apart.
+        intercept ??= GeneratedFunctions.FindWrapper<TFunction>();
+        var registration = new FunctionRegistration(
+            CreateMetadata<TFunction>(lifetime, dependencies),
+            intercept is null ? null : (function, pipeline) => intercept((TFunction)function, pipeline));
         var descriptor = ServiceDescriptor.Describe(
             functionType,
             provider => CreateFunction(factoryInvoker, provider, registration),
