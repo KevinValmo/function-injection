@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <!-- The version of the packages: a tag v<Version> on main publishes them (.github/workflows/publish.yml). -->
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <!-- Only the libraries are packages, and they say so (src/Directory.Build.props). -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>
