@@ -275,6 +275,21 @@ builder.Services.AddOpenTelemetry()
 - `AddFunctionTracing`: one span per call, named after the function, with `function.name` and `function.tags`, marked as an error when the call throws.
 - `AddFunctionMetrics`: `function.duration`, a histogram in seconds tagged with `function.name` and, when the call throws, the exception type in `error.type`, from which call counts, percentiles and error rates per function are derived; and `function.active`, the number of calls in progress.
 
+They also cover the functions registered by hand. One that only the worker needs, for example, is registered in the worker instead of being marked with `[Function]`, which would register it in every application that calls `AddFunctions`:
+
+```csharp
+public delegate Task<int> PurgeExpiredOrders(CancellationToken cancellationToken);
+
+builder.Services.AddFunction<IOrderRepository, TimeProvider, PurgeExpiredOrders>(OrderCleaning.PurgeExpiredOrders)
+    .WithName("orders.purge-expired")
+    .WithTags("write");
+
+builder.Services.AddFunctionTracing(function => function.Tags.Contains("write"));
+builder.Services.AddFunctionMetrics(function => function.Tags.Contains("write"));
+```
+
+Each call leaves a span named `orders.purge-expired` and its duration in `function.duration`: the filter reads the name and the tags given by hand, as it does those of `[FunctionMetadata]`.
+
 ## Tools for AI and MCP
 
 The catalog already knows what a model needs to call a function: a name, a description and the parameters. Two extra packages turn the functions a filter accepts into tools, with no wrapper to write for each one.
